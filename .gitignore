@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+/artifacts/**/*.log
+/artifacts/**/*.txt
+!/artifacts/**/verify.txt

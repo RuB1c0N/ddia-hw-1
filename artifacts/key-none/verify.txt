@@ -1,0 +1,17 @@
+RuB1c0N 2026-11-30T17:43:50+00:00
+p1-u1: generated=139 sink=139 dlt=0 missing=[] order_violations=50
+p1-u2: generated=139 sink=139 dlt=0 missing=[] order_violations=48
+p1-u3: generated=139 sink=139 dlt=0 missing=[] order_violations=50
+p1-u4: generated=138 sink=138 dlt=0 missing=[] order_violations=51
+p1-u5: generated=138 sink=125 dlt=13 missing=[] order_violations=39
+p2-u1: generated=140 sink=140 dlt=0 missing=[] order_violations=46
+p2-u2: generated=140 sink=140 dlt=0 missing=[] order_violations=56
+p2-u3: generated=140 sink=140 dlt=0 missing=[] order_violations=50
+p2-u4: generated=140 sink=140 dlt=0 missing=[] order_violations=51
+p2-u5: generated=139 sink=126 dlt=13 missing=[] order_violations=43
+p3-u1: generated=140 sink=140 dlt=0 missing=[] order_violations=43
+p3-u2: generated=140 sink=140 dlt=0 missing=[] order_violations=48
+p3-u3: generated=139 sink=139 dlt=0 missing=[] order_violations=43
+p3-u4: generated=139 sink=139 dlt=0 missing=[] order_violations=51
+p3-u5: generated=139 sink=126 dlt=13 missing=[] order_violations=33
+{"dlt": 39, "dlt_records": 39, "duplicates": 0, "generated": 2089, "invalid": 0, "missing": 0, "ok": true, "order_violations": 702, "pending_publish": 0, "sink": 2050, "unexpected": 0}
