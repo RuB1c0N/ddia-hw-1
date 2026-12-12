@@ -1,0 +1,93 @@
+name: ddia-hw4
+
+x-hadoop: &hadoop
+  image: apache/hadoop:3.4.1
+  environment: &hdfs
+    CORE-SITE.XML_fs.defaultFS: hdfs://namenode:8020
+    HDFS-SITE.XML_dfs.namenode.name.dir: file:///data/name
+    HDFS-SITE.XML_dfs.datanode.data.dir: file:///data/data
+    HDFS-SITE.XML_dfs.replication: 3
+    HDFS-SITE.XML_dfs.blocksize: 33554432
+    HDFS-SITE.XML_dfs.heartbeat.interval: 1
+    HDFS-SITE.XML_dfs.namenode.heartbeat.recheck-interval: 2000
+    MAPRED-SITE.XML_mapreduce.framework.name: local
+    HADOOP_HEAPSIZE_MAX: 1024
+
+x-datanode: &datanode
+  <<: *hadoop
+  command: [hdfs, datanode]
+  depends_on: [namenode]
+
+services:
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    environment:
+      <<: *hdfs
+      ENSURE_NAMENODE_DIR: /data/name/current
+    command: [hdfs, namenode]
+    volumes:
+      - name:/data
+      - ./hadoop:/job:ro
+
+  dn1:
+    <<: *datanode
+    hostname: dn1
+    volumes: [dn1:/data]
+
+  dn2:
+    <<: *datanode
+    hostname: dn2
+    volumes: [dn2:/data]
+
+  dn3:
+    <<: *datanode
+    hostname: dn3
+    volumes: [dn3:/data]
+
+  init:
+    <<: *hadoop
+    environment:
+      <<: *hdfs
+      WAITFOR: namenode:8020
+    depends_on: [dn1, dn2, dn3]
+    volumes: [./hadoop:/job:ro]
+    command: [bash, /job/init.sh]
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.4.13
+    environment:
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-hw4-local}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - clickhouse:/var/lib/clickhouse
+      - ./clickhouse/init:/docker-entrypoint-initdb.d:ro
+      - ./clickhouse:/queries:ro
+
+  redis:
+    image: redis:7.4.2-alpine
+    command: [redis-server, --appendonly, "yes", --maxmemory, 128mb, --maxmemory-policy, noeviction]
+    volumes: [redis:/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  load:
+    build: ./redis
+    profiles: [test]
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  name:
+  dn1:
+  dn2:
+  dn3:
+  clickhouse:
+  redis:
